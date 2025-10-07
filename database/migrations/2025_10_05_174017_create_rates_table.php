@@ -1,0 +1,32 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('rates', function (Blueprint $table) {
+            $table->id();
+            $table->string('name');
+            $table->text('description')->nullable();
+            $table->morphs('rateable'); // Client, Subcontractor, Worker
+            $table->foreignId('worker_id')->nullable()->constrained()->nullOnDelete();
+            $table->enum('rate_type', ['hourly', 'daily', 'nightly', 'shift', 'custom'])->default('hourly');
+            $table->decimal('rate_amount', 10, 2);
+            $table->string('currency', 3)->default('GBP');
+            $table->date('valid_from')->nullable();
+            $table->date('valid_until')->nullable();
+            $table->boolean('is_active')->default(true);
+            $table->timestamps();
+            $table->softDeletes();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('rates');
+    }
+};
